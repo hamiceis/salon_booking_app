@@ -72,7 +72,7 @@ export default function NotificationPanel() {
             markAsRead();
           }
         }}
-        className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors"
+        className="relative p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
       >
         <Bell className="w-5 h-5 text-slate-600" />
         {unreadCount > 0 && (
@@ -87,9 +87,11 @@ export default function NotificationPanel() {
 
       {/* Notification Dropdown */}
       {isOpen && (
-        <Card className="absolute right-0 top-12 w-96 max-h-96 overflow-y-auto shadow-lg z-50">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="font-semibold text-slate-900">Notificações</h3>
+        <Card className="absolute right-0 top-12 w-96 max-h-96 overflow-y-auto shadow-lg z-50 dark:bg-zinc-900 dark:border-zinc-800">
+          <div className="p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900 dark:text-white">
+              Notificações
+            </h3>
             <div className="flex gap-2">
               {unreadCount > 0 && (
                 <Button
@@ -115,14 +117,14 @@ export default function NotificationPanel() {
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-zinc-800">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-slate-600">
+              <div className="p-8 text-center text-slate-600 dark:text-slate-400">
                 <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
                 <p>Nenhuma notificação</p>
               </div>
             ) : (
-              notifications.map(notification => (
+              notifications.map((notification) => (
                 <div
                   key={notification.id}
                   className={`p-4 border-l-4 ${getNotificationColor(notification.type)} cursor-pointer hover:bg-opacity-75 transition-colors`}
@@ -132,18 +134,18 @@ export default function NotificationPanel() {
                       {getNotificationIcon(notification.type)}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm text-slate-900">
+                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100">
                         {getNotificationTitle(notification.type)}
                       </p>
-                      <p className="text-sm text-slate-700 mt-1">
+                      <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
                         {notification.customerName}
                       </p>
-                      <p className="text-xs text-slate-600 mt-1">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                         {notification.bookingCode}
                       </p>
                       <p className="text-xs text-slate-500 mt-2">
                         {new Date(notification.timestamp).toLocaleTimeString(
-                          "pt-BR"
+                          "pt-BR",
                         )}
                       </p>
                     </div>
@@ -154,7 +156,7 @@ export default function NotificationPanel() {
           </div>
 
           {/* Connection Status */}
-          <div className="p-3 border-t border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+          <div className="p-3 border-t border-slate-200 dark:border-zinc-800 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2">
             <div
               className={`w-2 h-2 rounded-full ${isConnected ? "bg-green-500" : "bg-red-500"}`}
             ></div>

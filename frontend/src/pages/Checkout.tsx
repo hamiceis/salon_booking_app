@@ -4,9 +4,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { QrCode, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Booking, Service } from "../types";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -16,13 +15,12 @@ export default function Checkout() {
   const { bookingCode } = useParams({ from: "/checkout/$bookingCode" });
   const router = useRouter();
   const [timeLeft, setTimeLeft] = useState(5 * 60);
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
 
   const { data: bookingData } = useQuery({
     queryKey: ["booking", bookingCode],
     queryFn: async () => {
       const response = await api.get<{ booking: Booking; service: Service }>(
-        `/bookings/${bookingCode}`
+        `/bookings/${bookingCode}`,
       );
       console.log(response.data);
       return response.data;
@@ -31,10 +29,10 @@ export default function Checkout() {
   });
 
   const createCheckoutMutation = useMutation({
-    mutationFn: async (data: { bookingCode: string; bookingFee: number }) => {
+    mutationFn: async (data: { bookingCode: string }) => {
       const response = await api.post(
         "/payments/create-checkout-session",
-        data
+        data,
       );
       return response.data;
     },
@@ -73,7 +71,6 @@ export default function Checkout() {
 
     createCheckoutMutation.mutate({
       bookingCode,
-      bookingFee,
     });
   };
 
@@ -94,8 +91,11 @@ export default function Checkout() {
   const servicePrice = bookingData.service
     ? parseFloat(bookingData.service.price.toString())
     : 0;
-  // Apenas a taxa de reserva é cobrada agora (R$ 10,00)
-  const bookingFee = 10.0;
+
+  const bookingFee = bookingData.service?.bookingFee
+    ? parseFloat(bookingData.service.bookingFee.toString())
+    : 10.0;
+
   const amountDueNow = bookingFee;
   const amountDueAtSalon = Math.max(0, servicePrice - bookingFee); // Valor restante (Serviço - Taxa)
 
@@ -157,7 +157,7 @@ export default function Checkout() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-slate-900 mb-2">
+                          <label className="block text-sm font-medium text-slate-900 dark:text-slate-100 mb-2">
                             Validade
                           </label>
                           <input
@@ -167,7 +167,7 @@ export default function Checkout() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-slate-900 mb-2">
+                          <label className="block text-sm font-medium text-slate-900 dark:text-slate-100 mb-2">
                             CVV
                           </label>
                           <input
@@ -201,7 +201,7 @@ export default function Checkout() {
                   {format(
                     parseLocalDate(bookingData.booking.bookingDate),
                     "dd 'de' MMMM 'de' yyyy",
-                    { locale: ptBR }
+                    { locale: ptBR },
                   )}{" "}
                   às {bookingData.booking.bookingTime}
                 </p>

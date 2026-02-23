@@ -34,7 +34,7 @@ const rootRoute = createRootRoute({
           <Outlet />
           <Toaster />
         </TooltipProvider>
-        {process.env.NODE_ENV === "development" && <TanStackRouterDevtools />}
+        {import.meta.env.DEV && <TanStackRouterDevtools />}
       </div>
     );
   },

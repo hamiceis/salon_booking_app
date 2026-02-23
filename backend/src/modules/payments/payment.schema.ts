@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const createCheckoutSessionSchema = z.object({
   bookingCode: z.string().min(1),
-  bookingFee: z.coerce.number().min(0),
 });
 
 export const getPaymentStatusSchema = z.object({

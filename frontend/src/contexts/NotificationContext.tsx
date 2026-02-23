@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useEffect, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { io } from "socket.io-client";
 import { env } from "@/config/env";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -36,7 +36,6 @@ interface NotificationProviderProps {
 const SOCKET_URL = env.VITE_API_URL;
 
 export function NotificationProvider({ children }: NotificationProviderProps) {
-  const [socket, setSocket] = useState<Socket | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const queryClient = useQueryClient();
@@ -83,7 +82,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       }
     });
 
-    setSocket(newSocket);
+    // setSocket(newSocket);
 
     return () => {
       newSocket.close();

@@ -15,10 +15,10 @@ Sistema completo para gestão de agendamentos (Salões de Beleza, Barbearias, Co
 
 - **Autenticação Segura**: Login com email/senha (JWT + HTTP-Only Cookies)
 - **Agendamento em Tempo Real**: Verificação de slots disponíveis e conflitos de horário
-- **Pagamentos com Stripe**: Checkout sessions e webhooks
-- **Dashboard Admin**: Métricas, gestão de horários e relatórios
+- **Dashboard Admin**: Métricas, paginação server-side com filtros dinâmicos, UI inteiramente otimizada para Desktop/Mobile (dropdowns nativos, grids inteligentes).
 - **Notificações Real-time**: WebSockets (Socket.IO)
 - **IA Assistente**: Chatbot integrado
+- **Landing Page Premium**: Layout responsivo elegante com efeitos glassmorphism e micro-interações UX
 
 ## 🚀 Stack Tecnológica
 
@@ -33,11 +33,12 @@ Sistema completo para gestão de agendamentos (Salões de Beleza, Barbearias, Co
 ### Backend
 
 - **Node.js** + **Fastify 5**
-- **PostgreSQL** + **Drizzle ORM**
+- **tsup** (Build Rápido)
+- **PostgreSQL** + **Drizzle ORM** (Com índices de otimização)
 - **Arquitetura Modular** (Controllers, Services, Repositories)
 - **Zod** (Validação)
 - **Socket.IO** (Real-time)
-- **Stripe** (Pagamentos)
+- **Stripe** (Pagamentos dinâmicos por serviço)
 
 ## 📦 Estrutura do Projeto
 

@@ -21,7 +21,8 @@ export class PaymentService {
     }
 
     const servicePrice = parseFloat(service.price.toString());
-    const remainingAmount = servicePrice - input.bookingFee;
+    const bookingFee = parseFloat(service.bookingFee.toString());
+    const remainingAmount = Math.max(0, servicePrice - bookingFee);
     const expiresAt = addMinutes(new Date(), 5); // 5 minutos para pagar
 
     // Cria a sessão de checkout no Stripe
@@ -35,11 +36,11 @@ export class PaymentService {
               name: `Taxa de Reserva - ${service.name}`,
               description: `Reserva para ${booking.bookingDate} às ${
                 booking.bookingTime
-              }. Valor restante (R$ ${(servicePrice - input.bookingFee).toFixed(
-                2
+              }. Valor restante (R$ ${remainingAmount.toFixed(
+                2,
               )}) a ser pago no estabelecimento.`,
             },
-            unit_amount: Math.round(input.bookingFee * 100), // Cobrar apenas a taxa de reserva
+            unit_amount: Math.round(bookingFee * 100), // Cobrar apenas a taxa de reserva
           },
           quantity: 1,
         },
@@ -62,7 +63,7 @@ export class PaymentService {
       bookingId: booking.id,
       stripeSessionId: session.id,
       amount: String(servicePrice),
-      bookingFee: String(input.bookingFee),
+      bookingFee: String(bookingFee),
       remainingAmount: String(remainingAmount),
       paymentMethod: "card",
       status: "pending",
@@ -94,7 +95,7 @@ export class PaymentService {
     if (!payment) throw new Error("Payment not found");
 
     const paymentSession = await paymentRepository.getPaymentByStripeSessionId(
-      session.id
+      session.id,
     );
     if (!paymentSession) throw new Error("Payment session not found");
 
@@ -105,7 +106,7 @@ export class PaymentService {
 
     // Gerar QR Code
     const qrCodeDataUrl = await qrCodeService.generateBookingQRCode(
-      booking.bookingCode
+      booking.bookingCode,
     );
 
     // Atualizar status do pagamento para "completed" e salvar o QR code
@@ -113,7 +114,7 @@ export class PaymentService {
       payment.id,
       "completed",
       new Date(),
-      qrCodeDataUrl
+      qrCodeDataUrl,
     );
 
     await bookingRepository.updateStatus(booking.id, "confirmed");

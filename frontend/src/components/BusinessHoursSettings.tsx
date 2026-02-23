@@ -30,7 +30,6 @@ interface DaySettings {
 }
 
 export default function BusinessHoursSettings() {
-  const queryClient = useQueryClient();
   const {
     data: businessHours,
     isLoading,
@@ -106,12 +105,12 @@ export default function BusinessHoursSettings() {
   const handleSettingChange = (
     dayOfWeek: number,
     field: string,
-    value: any
+    value: any,
   ) => {
     setSettings((prev) =>
       prev.map((s) =>
-        s.dayOfWeek === dayOfWeek ? { ...s, [field]: value } : s
-      )
+        s.dayOfWeek === dayOfWeek ? { ...s, [field]: value } : s,
+      ),
     );
   };
 
@@ -129,7 +128,7 @@ export default function BusinessHoursSettings() {
         <Card key={setting.dayOfWeek} className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div>
-              <Label className="font-semibold text-slate-900">
+              <Label className="font-semibold text-slate-900 dark:text-slate-100">
                 {DAYS[index]?.label}
               </Label>
             </div>
@@ -163,7 +162,7 @@ export default function BusinessHoursSettings() {
                       handleSettingChange(
                         setting.dayOfWeek,
                         "openTime",
-                        e.target.value
+                        e.target.value,
                       )
                     }
                     className="mt-1"
@@ -185,7 +184,7 @@ export default function BusinessHoursSettings() {
                       handleSettingChange(
                         setting.dayOfWeek,
                         "closeTime",
-                        e.target.value
+                        e.target.value,
                       )
                     }
                     className="mt-1"
@@ -221,9 +220,10 @@ function ClosedDaysManager() {
   const { data: closedDays, refetch } = useQuery({
     queryKey: ["admin", "closed-days"],
     queryFn: async () => {
-      const response = await api.get<{ date: string; reason?: string }[]>(
-        "/admin/closed-days"
-      );
+      const response =
+        await api.get<{ date: string; reason?: string }[]>(
+          "/admin/closed-days",
+        );
       return response.data;
     },
   });
@@ -317,7 +317,7 @@ function ClosedDaysManager() {
 
       {closedDays && closedDays.length > 0 && (
         <div className="space-y-2">
-          <h4 className="font-semibold text-slate-900">
+          <h4 className="font-semibold text-slate-900 dark:text-slate-100">
             Dias Fechados Registrados
           </h4>
           {closedDays.map((day) => (
@@ -326,7 +326,7 @@ function ClosedDaysManager() {
               className="p-3 flex justify-between items-center"
             >
               <div>
-                <p className="font-medium text-slate-900">
+                <p className="font-medium text-slate-900 dark:text-slate-100">
                   {format(parseLocalDate(day.date), "dd/MM/yyyy", {
                     locale: ptBR,
                   })}

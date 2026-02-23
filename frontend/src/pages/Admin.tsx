@@ -5,13 +5,21 @@ import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { LogOut, Settings, Calendar, Clock } from "lucide-react";
 import BookingsTable from "@/components/BookingsTable";
 import BusinessHoursSettings from "@/components/BusinessHoursSettings";
+import ServicesManager from "@/components/ServicesManager";
 import NotificationPanel from "@/components/NotificationPanel";
 import AdminCharts from "@/components/AdminCharts";
 import { useStats } from "@/hooks/useStats";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, Scissors } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BookingStatus } from "@/types";
 
@@ -22,7 +30,7 @@ export default function Admin() {
   const [isPending, startTransition] = useTransition();
   // Só busca stats quando usuário está autenticado e é admin
   const { data: statsData, isLoading: isStatsLoading } = useStats(
-    !!user && user.role === "admin"
+    !!user && user.role === "admin",
   );
 
   if (loading) {
@@ -72,7 +80,7 @@ export default function Admin() {
 
   const getPaymentCount = (status: BookingStatus): number => {
     const result =
-      statsData?.bookingsByStatus?.find(s => s.status === status)?.count ?? 0;
+      statsData?.bookingsByStatus?.find((s) => s.status === status)?.count ?? 0;
     return result;
   };
 
@@ -110,15 +118,42 @@ export default function Admin() {
       <div className="container mx-auto px-4 py-8">
         <Tabs
           value={activeTab}
-          onValueChange={value => startTransition(() => setActiveTab(value))}
+          onValueChange={(value) => startTransition(() => setActiveTab(value))}
           className="space-y-6"
         >
+          {/* Menu Mobile (Dropdown) */}
+          <div className="md:hidden">
+            <Select
+              value={activeTab}
+              onValueChange={(value) =>
+                startTransition(() => setActiveTab(value))
+              }
+            >
+              <SelectTrigger
+                className={`w-full bg-slate-50 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 ${isPending ? "opacity-50" : ""}`}
+              >
+                <SelectValue placeholder="Selecione um painel" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="bookings">Agendamentos</SelectItem>
+                <SelectItem value="services">Serviços</SelectItem>
+                <SelectItem value="reports">Relatórios</SelectItem>
+                <SelectItem value="settings">Configurações</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Menu Desktop (Tabs) */}
           <TabsList
-            className={`bg-slate-100/50 dark:bg-zinc-800/50 p-1 flex items-center gap-1 w-full md:w-auto overflow-x-auto ${isPending ? "opacity-50 pointer-events-none" : ""}`}
+            className={`hidden md:flex bg-slate-100/50 dark:bg-zinc-800/50 p-1 items-center gap-1 w-full md:w-auto ${isPending ? "opacity-50 pointer-events-none" : ""}`}
           >
             <TabsTrigger value="bookings" className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               Agendamentos
+            </TabsTrigger>
+            <TabsTrigger value="services" className="flex items-center gap-2">
+              <Scissors className="w-4 h-4" />
+              Serviços
             </TabsTrigger>
             <TabsTrigger value="reports" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
@@ -132,7 +167,7 @@ export default function Admin() {
 
           {/* Bookings Tab */}
           <TabsContent value="bookings" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card className="dark:bg-zinc-900 dark:border-zinc-800">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
@@ -194,6 +229,20 @@ export default function Admin() {
               </CardHeader>
               <CardContent>
                 <BookingsTable />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Services Tab */}
+          <TabsContent value="services" className="space-y-6">
+            <Card className="dark:bg-zinc-900 dark:border-zinc-800">
+              <CardHeader>
+                <CardTitle className="dark:text-white">
+                  Gerenciar Serviços
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ServicesManager />
               </CardContent>
             </Card>
           </TabsContent>

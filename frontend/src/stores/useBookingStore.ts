@@ -28,15 +28,15 @@ interface BookingStore {
 
 export const useBookingStore = create<BookingStore>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       isOpen: false,
       step: "service",
       bookingData: {},
 
-      openModal: serviceId => {
+      openModal: (serviceId) => {
         // If a serviceId is provided, we set it and skip to datetime step
         if (serviceId) {
-          set(state => ({
+          set((state) => ({
             isOpen: true,
             // If selecting a DIFFERENT service, reset relevant data
             bookingData:
@@ -58,10 +58,10 @@ export const useBookingStore = create<BookingStore>()(
 
       closeModal: () => set({ isOpen: false }),
 
-      setStep: step => set({ step }),
+      setStep: (step) => set({ step }),
 
-      updateBookingData: data =>
-        set(state => ({
+      updateBookingData: (data) =>
+        set((state) => ({
           bookingData: { ...state.bookingData, ...data },
         })),
 
@@ -74,10 +74,10 @@ export const useBookingStore = create<BookingStore>()(
     }),
     {
       name: "booking-store",
-      partialize: state => ({
+      partialize: (state) => ({
         bookingData: state.bookingData,
         step: state.step,
       }), // Only persist data and step, not isOpen
-    }
-  )
+    },
+  ),
 );

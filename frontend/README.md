@@ -75,9 +75,11 @@ frontend/
 ## 🔑 Key Features
 
 - **Booking Flow**: Complete flow for selecting services, scheduling, and payment.
-- **Admin Dashboard**: Secure area to view bookings, manage payments, and see reports.
+- **Dynamic Booking Fee**: Configurable checkout fees per service instead of fixed global fees.
+- **Admin Dashboard**: Secure area to view bookings, manage payments, and see reports. Includes advanced Server-side Pagination filtering and an aggressive Mobile UI optimization (grid collapsing, smart tab dropdowns, discrete scrollbars).
 - **Authentication**: User registration and login flow.
 - **Responsive Design**: Fully optimized for mobile and desktop.
+- **Premium Landing Page**: A beautifully rich home page featuring an SVG logo, glassmorphism cards, micro-animations, and a comprehensive 4-column footer to instill trust.
 - **Dark Mode**: Built-in support for light and dark themes.
 
 ## ⚙️ Configuration

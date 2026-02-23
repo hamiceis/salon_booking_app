@@ -13,6 +13,7 @@ import { bookingRoutes } from "./modules/bookings/booking.routes";
 import { paymentRoutes } from "./modules/payments/payment.routes";
 import { reportsRoutes } from "./modules/reports/reports.routes";
 import { adminRoutes } from "./modules/admin/admin.routes";
+import { serviceRoutes } from "./modules/services/service.routes";
 import { initializeSocket } from "./shared/socket";
 import { env } from "./config/env";
 
@@ -57,6 +58,7 @@ export function buildApp() {
   app.register(paymentRoutes, { prefix: "/api/payments" });
   app.register(reportsRoutes, { prefix: "/api/reports" });
   app.register(adminRoutes, { prefix: "/api/admin" });
+  app.register(serviceRoutes, { prefix: "/api/services" });
 
   return { app, initSocket: () => initializeSocket(app) };
 }

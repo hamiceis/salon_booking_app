@@ -9,6 +9,7 @@ import {
   integer,
   pgEnum,
   uuid,
+  index,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -61,6 +62,9 @@ export const services = pgTable("services", {
   description: text("description"),
   price: numeric("price", { precision: 10, scale: 2 }).notNull(),
   durationMinutes: integer("durationMinutes").notNull(),
+  bookingFee: numeric("bookingFee", { precision: 10, scale: 2 })
+    .default("10.00")
+    .notNull(),
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
@@ -95,47 +99,65 @@ export type ClosedDay = typeof closedDays.$inferSelect;
 export type InsertClosedDay = typeof closedDays.$inferInsert;
 
 // Tabela de Agendamentos
-export const bookings = pgTable("bookings", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  bookingCode: varchar("bookingCode", { length: 20 }).notNull().unique(),
-  serviceId: uuid("serviceId").notNull(),
-  customerName: varchar("customerName", { length: 255 }).notNull(),
-  customerPhone: varchar("customerPhone", { length: 20 }).notNull(),
-  customerEmail: varchar("customerEmail", { length: 320 }),
-  bookingDate: varchar("bookingDate", { length: 10 }).notNull(), // YYYY-MM-DD
-  bookingTime: varchar("bookingTime", { length: 5 }).notNull(), // HH:MM
-  status: bookingStatusEnum("status").default("pending").notNull(),
-  paymentStatus: paymentStatusEnum("paymentStatus")
-    .default("pending")
-    .notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookingCode: varchar("bookingCode", { length: 20 }).notNull().unique(),
+    serviceId: uuid("serviceId").notNull(),
+    customerName: varchar("customerName", { length: 255 }).notNull(),
+    customerPhone: varchar("customerPhone", { length: 20 }).notNull(),
+    customerEmail: varchar("customerEmail", { length: 320 }),
+    bookingDate: varchar("bookingDate", { length: 10 }).notNull(), // YYYY-MM-DD
+    bookingTime: varchar("bookingTime", { length: 5 }).notNull(), // HH:MM
+    status: bookingStatusEnum("status").default("pending").notNull(),
+    paymentStatus: paymentStatusEnum("paymentStatus")
+      .default("pending")
+      .notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  (t) => [
+    index("service_id_idx").on(t.serviceId),
+    index("booking_date_idx").on(t.bookingDate),
+    index("status_idx").on(t.status),
+    index("payment_status_idx").on(t.paymentStatus),
+    index("booking_code_idx").on(t.bookingCode),
+  ],
+);
 
 export type Booking = typeof bookings.$inferSelect;
 export type InsertBooking = typeof bookings.$inferInsert;
 
 // Tabela de Pagamentos
-export const payments = pgTable("payments", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  bookingId: uuid("bookingId").notNull(),
-  stripeSessionId: varchar("stripeSessionId", { length: 255 })
-    .notNull()
-    .unique(),
-  amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
-  bookingFee: numeric("bookingFee", { precision: 10, scale: 2 }).notNull(),
-  remainingAmount: numeric("remainingAmount", {
-    precision: 10,
-    scale: 2,
-  }).notNull(),
-  paymentMethod: paymentMethodEnum("paymentMethod").notNull(),
-  status: transactionStatusEnum("status").default("pending").notNull(),
-  expiresAt: timestamp("expiresAt").notNull(),
-  completedAt: timestamp("completedAt"),
-  checkInQrCode: text("checkInQrCode"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookingId: uuid("bookingId").notNull(),
+    stripeSessionId: varchar("stripeSessionId", { length: 255 })
+      .notNull()
+      .unique(),
+    amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+    bookingFee: numeric("bookingFee", { precision: 10, scale: 2 }).notNull(),
+    remainingAmount: numeric("remainingAmount", {
+      precision: 10,
+      scale: 2,
+    }).notNull(),
+    paymentMethod: paymentMethodEnum("paymentMethod").notNull(),
+    status: transactionStatusEnum("status").default("pending").notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    completedAt: timestamp("completedAt"),
+    checkInQrCode: text("checkInQrCode"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  (t) => [
+    index("booking_id_idx").on(t.bookingId),
+    index("stripe_session_id_idx").on(t.stripeSessionId),
+    index("payment_transaction_status_idx").on(t.status),
+  ],
+);
 
 export type Payment = typeof payments.$inferSelect;
 export type InsertPayment = typeof payments.$inferInsert;

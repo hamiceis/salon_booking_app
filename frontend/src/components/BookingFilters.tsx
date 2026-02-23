@@ -34,7 +34,7 @@ export default function BookingFilters({
   onReset,
 }: BookingFiltersProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   // IDs únicos para acessibilidade
   const searchId = useId();

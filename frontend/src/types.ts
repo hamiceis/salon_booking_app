@@ -22,6 +22,7 @@ export interface Service {
   description: string | null;
   price: string | number; // Decimal returns string usually
   durationMinutes: number;
+  bookingFee: string | number;
   isActive: boolean;
 }
 

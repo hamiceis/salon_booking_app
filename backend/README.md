@@ -42,7 +42,6 @@ This is the backend API for the Salon Booking System, built with **Fastify**, **
    ```
 
    **Required Variables:**
-
    - `DATABASE_URL`: Connection string for PostgreSQL
    - `JWT_SECRET`: Secret key for signing tokens
    - `STRIPE_SECRET_KEY`: Stripe Secret Key
@@ -74,7 +73,7 @@ pnpm dev
 
 Server runs on `http://localhost:3000` by default.
 
-**Production Build:**
+**Production Build (powered by tsup):**
 
 ```bash
 pnpm build
@@ -95,10 +94,12 @@ The API is structured into the following modules. Documentation is available via
 ### Bookings (`/api/bookings`)
 
 - Manage appointments and schedules.
+- Support for server-side pagination and optimized indexed queries.
 
 ### Payments (`/api/payments`)
 
 - Handle Stripe checkout sessions and webhooks.
+- Dynamic booking fee calculation per service.
 
 ### Reports (`/api/reports`)
 

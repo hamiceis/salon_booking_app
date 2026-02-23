@@ -116,7 +116,7 @@ export default function Confirmation() {
                       {format(
                         parseLocalDate(bookingData.booking.bookingDate),
                         "EEEE, dd 'de' MMMM 'de' yyyy",
-                        { locale: ptBR }
+                        { locale: ptBR },
                       )}
                     </p>
                   </div>
@@ -220,7 +220,7 @@ export default function Confirmation() {
                     R${" "}
                     {bookingData.service
                       ? parseFloat(
-                          bookingData.service.price.toString()
+                          bookingData.service.price.toString(),
                         ).toFixed(2)
                       : "0.00"}
                   </span>
@@ -230,7 +230,14 @@ export default function Confirmation() {
                   <span className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4" /> Taxa de Reserva (Pago)
                   </span>
-                  <span className="font-bold">- R$ 10.00</span>
+                  <span className="font-bold">
+                    - R${" "}
+                    {bookingData.service?.bookingFee
+                      ? parseFloat(
+                          bookingData.service.bookingFee.toString(),
+                        ).toFixed(2)
+                      : "10.00"}
+                  </span>
                 </div>
 
                 <div className="border-t border-green-200 dark:border-green-800 pt-3 flex justify-between text-sm font-bold text-slate-900 dark:text-white mt-2">
@@ -239,7 +246,10 @@ export default function Confirmation() {
                     R${" "}
                     {bookingData.service
                       ? (
-                          parseFloat(bookingData.service.price.toString()) - 10
+                          parseFloat(bookingData.service.price.toString()) -
+                          parseFloat(
+                            bookingData.service.bookingFee?.toString() || "10",
+                          )
                         ).toFixed(2)
                       : "0.00"}
                   </span>

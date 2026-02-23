@@ -38,7 +38,7 @@ export default function TimeSlotPicker({
 
   if (!selectedDate) {
     return (
-      <div className="text-center py-8 text-slate-600">
+      <div className="text-center py-8 text-slate-600 dark:text-slate-400">
         <p>Selecione uma data para ver horários disponíveis</p>
       </div>
     );
@@ -46,7 +46,7 @@ export default function TimeSlotPicker({
 
   if (timeSlots.length === 0) {
     return (
-      <div className="text-center py-8 text-slate-600">
+      <div className="text-center py-8 text-slate-600 dark:text-slate-400">
         <p>Nenhum horário disponível para esta data</p>
       </div>
     );
@@ -56,11 +56,13 @@ export default function TimeSlotPicker({
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-4">
         <Clock className="w-5 h-5 text-rose-500" />
-        <h3 className="font-semibold text-slate-900">Horários Disponíveis</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-white">
+          Horários Disponíveis
+        </h3>
       </div>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-        {timeSlots.map(time => (
+        {timeSlots.map((time) => (
           <Button
             key={time}
             onClick={() => onTimeSelect(time)}
@@ -69,7 +71,7 @@ export default function TimeSlotPicker({
               ${
                 selectedTime === time
                   ? "bg-rose-500 hover:bg-rose-600 text-white"
-                  : "border-slate-300 text-slate-900 hover:border-rose-500"
+                  : "border-slate-300 dark:border-zinc-700 text-slate-900 dark:text-slate-100 hover:border-rose-500 dark:hover:border-rose-500"
               }
             `}
           >
@@ -79,8 +81,8 @@ export default function TimeSlotPicker({
       </div>
 
       {selectedTime && (
-        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-          <p className="text-sm text-green-900">
+        <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+          <p className="text-sm text-green-900 dark:text-green-400">
             ✓ Horário selecionado:{" "}
             <span className="font-semibold">{selectedTime}</span>
           </p>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -43,7 +42,7 @@ export default function DatePickerBooking({
     const selected = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
-      day
+      day,
     );
     const dateStr = format(selected, "yyyy-MM-dd");
     onDateSelect(dateStr);
@@ -53,7 +52,7 @@ export default function DatePickerBooking({
     const date = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
-      day
+      day,
     );
     // Disable Sundays
     if (date.getDay() === 0) return true;
@@ -67,7 +66,7 @@ export default function DatePickerBooking({
     const date = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
-      day
+      day,
     );
     const dateStr = format(date, "yyyy-MM-dd");
     return dateStr === selectedDate;
@@ -92,7 +91,7 @@ export default function DatePickerBooking({
   const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"];
 
   return (
-    <div className="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
+    <div className="bg-white dark:bg-zinc-900 rounded-lg border border-slate-200 dark:border-zinc-800 p-4 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <button
@@ -101,15 +100,20 @@ export default function DatePickerBooking({
             new Date(
               currentMonth.getFullYear(),
               currentMonth.getMonth() - 1,
-              1
+              1,
             ) < minDate
           }
-          className="p-1 hover:bg-slate-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+          className="p-1 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-5 h-5 text-slate-600" />
         </button>
-        <h3 className="font-semibold text-slate-900 capitalize">{monthName}</h3>
-        <button onClick={nextMonth} className="p-1 hover:bg-slate-100 rounded">
+        <h3 className="font-semibold text-slate-900 dark:text-white capitalize">
+          {monthName}
+        </h3>
+        <button
+          onClick={nextMonth}
+          className="p-1 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded"
+        >
           <ChevronRight className="w-5 h-5 text-slate-600" />
         </button>
       </div>
@@ -119,7 +123,7 @@ export default function DatePickerBooking({
         {weekDays.map((day) => (
           <div
             key={day}
-            className="text-center text-xs font-semibold text-slate-600 py-2"
+            className="text-center text-xs font-semibold text-slate-600 dark:text-slate-400 py-2"
           >
             {day}
           </div>
@@ -145,7 +149,7 @@ export default function DatePickerBooking({
                 ${
                   isDisabled
                     ? "text-slate-300 cursor-not-allowed"
-                    : "text-slate-900 hover:bg-slate-100"
+                    : "text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-zinc-800"
                 }
                 ${isSelected ? "bg-rose-500 text-white hover:bg-rose-600" : ""}
               `}
@@ -157,7 +161,7 @@ export default function DatePickerBooking({
       </div>
 
       {/* Legend */}
-      <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-600">
+      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-zinc-800 text-xs text-slate-600 dark:text-slate-400">
         <p>✓ Domingos desabilitados</p>
         <p>✓ Datas passadas desabilitadas</p>
       </div>
