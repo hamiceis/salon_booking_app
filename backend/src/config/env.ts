@@ -10,7 +10,9 @@ const envSchema = z.object({
   FRONTEND_URL: z.url().default("http://localhost:5173"), // Usado pelo backend para redirects do Stripe
   STRIPE_SECRET_KEY: z.string().min(1).default("sk_test_mock"),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).default("whsec_mock"),
-  STRIPE_PUBLIC_KEY: z.string().min(1).default("pk_test_mock"), // Usado pelo backend para retornar ao frontend
+  STRIPE_PUBLIC_KEY: z.string().min(1).default("pk_test_mock"),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 const _env = envSchema.safeParse(process.env);

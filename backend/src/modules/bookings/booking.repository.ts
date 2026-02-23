@@ -101,8 +101,8 @@ export function BookingRepository() {
         or(
           ilike(bookings.customerName, searchStr),
           ilike(bookings.customerPhone, searchStr),
-          ilike(bookings.bookingCode, searchStr)
-        )
+          ilike(bookings.bookingCode, searchStr),
+        ),
       );
     }
 
@@ -146,7 +146,7 @@ export function BookingRepository() {
   //Atualiza o status do pagamento do agendamento
   async function updatedStatusPayment(
     id: string,
-    status: Booking["paymentStatus"]
+    status: Booking["paymentStatus"],
   ) {
     const result = await db
       .update(bookings)
@@ -154,6 +154,17 @@ export function BookingRepository() {
       .where(eq(bookings.id, id))
       .returning();
     return result[0];
+  }
+
+  // Busca agendamentos vinculados a um userId
+  async function findByUserId(userId: string) {
+    return db.query.bookings.findMany({
+      where: eq(bookings.userId, userId),
+      orderBy: desc(bookings.bookingDate),
+      with: {
+        service: true,
+      },
+    });
   }
 
   return {
@@ -165,6 +176,7 @@ export function BookingRepository() {
     createBooking,
     getBookingByCode,
     findAll,
+    findByUserId,
     updateStatus,
     updatedStatusPayment,
   };

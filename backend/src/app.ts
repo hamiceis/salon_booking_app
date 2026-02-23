@@ -16,6 +16,7 @@ import { adminRoutes } from "./modules/admin/admin.routes";
 import { serviceRoutes } from "./modules/services/service.routes";
 import { initializeSocket } from "./shared/socket";
 import { env } from "./config/env";
+import { auth } from "./config/auth";
 
 export function buildApp() {
   const app = fastify({
@@ -49,10 +50,43 @@ export function buildApp() {
     return { status: "ok" };
   });
 
-  // Module Routes
-  app.register(authRoutes, { prefix: "/api/auth" });
-  // Also register oauth callback under generic oauth prefix if needed, or keep unified
-  app.register(authRoutes, { prefix: "/api/oauth" });
+  // Better-Auth catch-all route (handles /api/auth/sign-up, /api/auth/sign-in, etc.)
+  app.route({
+    method: ["GET", "POST"],
+    url: "/api/auth/*",
+    async handler(request, reply) {
+      try {
+        const url = new URL(request.url, `http://${request.headers.host}`);
+        const headers = new Headers();
+        Object.entries(request.headers).forEach(([key, value]) => {
+          if (value) headers.append(key, value.toString());
+        });
+
+        const req = new Request(url.toString(), {
+          method: request.method,
+          headers,
+          ...(request.body ? { body: JSON.stringify(request.body) } : {}),
+        });
+
+        const response = await auth.handler(req);
+
+        reply.status(response.status);
+        response.headers.forEach((value, key) => reply.header(key, value));
+        reply.send(response.body ? await response.text() : null);
+      } catch (error) {
+        request.log.error(
+          error instanceof Error ? error.message : "Authentication Error",
+        );
+        reply.status(500).send({
+          error: "Internal authentication error",
+          code: "AUTH_FAILURE",
+        });
+      }
+    },
+  });
+
+  // Module Routes (legacy admin auth endpoints still on /api/auth-legacy)
+  app.register(authRoutes, { prefix: "/api/auth-legacy" });
 
   app.register(bookingRoutes, { prefix: "/api/bookings" });
   app.register(paymentRoutes, { prefix: "/api/payments" });

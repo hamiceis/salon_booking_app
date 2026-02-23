@@ -33,7 +33,7 @@ export function useAuth(options?: UseAuthOptions) {
   const meQuery = useQuery({
     queryKey: AUTH_QUERY_KEY,
     queryFn: async () => {
-      const response = await api.get<{ user: User }>("/auth/me");
+      const response = await api.get<{ user: User }>("/auth-legacy/me");
       return response.data.user;
     },
     retry: false,
@@ -44,10 +44,13 @@ export function useAuth(options?: UseAuthOptions) {
 
   const loginMutation = useMutation({
     mutationFn: async ({ email, password }: LoginCredentials) => {
-      const { data } = await api.post("/auth/login", { email, password });
+      const { data } = await api.post("/auth-legacy/login", {
+        email,
+        password,
+      });
       return data;
     },
-    onSuccess: data => {
+    onSuccess: (data) => {
       // setQueryData já atualiza o cache, não precisa de invalidateQueries
       queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
     },
@@ -55,7 +58,7 @@ export function useAuth(options?: UseAuthOptions) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await api.post("/auth/logout");
+      await api.post("/auth-legacy/logout");
     },
     onSuccess: () => {
       // setQueryData já atualiza o cache, não precisa de invalidateQueries
@@ -77,7 +80,7 @@ export function useAuth(options?: UseAuthOptions) {
     if (meQuery.data) {
       localStorage.setItem(
         "salon-booking-user-info",
-        JSON.stringify(meQuery.data)
+        JSON.stringify(meQuery.data),
       );
     } else {
       localStorage.removeItem("salon-booking-user-info");

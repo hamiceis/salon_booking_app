@@ -9,7 +9,9 @@ import Home from "./pages/Home";
 import Checkout from "./pages/Checkout";
 import Confirmation from "./pages/Confirmation";
 import Admin from "./pages/Admin";
-import Login from "./pages/Login"; // Add import
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import UserDashboard from "./pages/UserDashboard";
 import NotFound from "./pages/NotFound";
 import { use } from "react";
 import { ThemeContext } from "./contexts/ThemeContext";
@@ -76,8 +78,21 @@ const loginRoute = createRoute({
   component: Login,
 });
 
+// Register Route
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/register",
+  component: Register,
+});
+
+// User Dashboard Route
+const userDashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/minha-conta",
+  component: UserDashboard,
+});
+
 // Rota 404 (Explícita)
-// Não é estritamente necessária se o notFoundComponent estiver definido na raiz, mas é bom para roteamento explícito
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "*",
@@ -90,7 +105,9 @@ const routeTree = rootRoute.addChildren([
   checkoutRoute,
   confirmationRoute,
   adminRoute,
-  loginRoute, // Add to tree
+  loginRoute,
+  registerRoute,
+  userDashboardRoute,
   notFoundRoute,
 ]);
 

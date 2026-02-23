@@ -33,7 +33,7 @@ export class AuthController {
 
   async register(
     req: FastifyRequest<{ Body: RegisterInput }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     try {
       const { sessionToken, user } = await authService.register(req.body);
@@ -77,18 +77,30 @@ export class AuthController {
       return { user: null };
     }
 
-    // Retorna os dados do usuário do token (ou busca do banco se necessário)
+    // Buscar dados completos do banco, garantindo dados atualizados
+    const { db } = await import("../../shared/database");
+    const { user: userTable } = await import("../../shared/database/schema");
+    const { eq } = await import("drizzle-orm");
+
+    const foundUser = await db.query.user.findFirst({
+      where: eq(userTable.id, payload.userId),
+    });
+
+    if (!foundUser) {
+      const cookieOptions = getSessionCookieOptions(req);
+      reply.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: undefined });
+      return { user: null };
+    }
+
     return {
       user: {
-        id: payload.userId,
-        email: payload.email,
-        role: payload.role,
-        name: "", // O payload pode não ter o nome; idealmente buscaríamos no banco ou adicionaríamos ao payload
-        // Por enquanto, retornamos o que temos. O 'name' é usado na UI.
+        id: foundUser.id,
+        email: foundUser.email,
+        role: foundUser.role,
+        name: foundUser.name,
+        phone: foundUser.phone,
       },
     };
-
-    // Buscar o usuário no banco é mais seguro para garantir dados atualizados
   }
 }
 

@@ -45,7 +45,7 @@ export class BookingService {
       const timeStr = `${String(currentHour).padStart(2, "0")}:${String(currentMin).padStart(2, "0")}`;
 
       // Verificar disponibilidade
-      const isAvailable = !existingBookings.some(booking => {
+      const isAvailable = !existingBookings.some((booking) => {
         const bookingStartMin =
           parseInt(booking.bookingTime.split(":")[0]) * 60 +
           parseInt(booking.bookingTime.split(":")[1]);
@@ -144,6 +144,10 @@ export class BookingService {
 
   async updateStatus(id: string, status: Booking["status"]) {
     return bookingRepository.updateStatus(id, status);
+  }
+
+  async getMyBookings(userId: string) {
+    return bookingRepository.findByUserId(userId);
   }
 
   async cancelBooking(id: string) {

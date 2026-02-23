@@ -1,10 +1,12 @@
 import { db } from "../../shared/database";
-import { users } from "../../shared/database/schema";
-import { eq } from "drizzle-orm";
-import { SignJWT, jwtVerify } from "jose"; // Import jwtVerify
+import { user, account } from "../../shared/database/schema";
+import { eq, and, isNull } from "drizzle-orm";
+import { SignJWT, jwtVerify } from "jose";
 import { hashPassword, comparePassword } from "../../shared/utils/password";
 import { LoginInput, RegisterInput } from "./auth.schema";
 import { env } from "../../config/env";
+import { bookings } from "../../shared/database/schema";
+import { nanoid } from "nanoid";
 
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -29,41 +31,53 @@ export class AuthService {
   }
 
   async login(input: LoginInput) {
-    const user = await db.query.users.findFirst({
-      where: eq(users.email, input.email),
+    const foundUser = await db.query.user.findFirst({
+      where: eq(user.email, input.email),
     });
 
-    if (!user) {
+    if (!foundUser) {
+      throw new Error("Invalid email or password");
+    }
+
+    // Find the credential account (email/password) for this user
+    const credentialAccount = await db.query.account.findFirst({
+      where: and(
+        eq(account.userId, foundUser.id),
+        eq(account.providerId, "credential"),
+      ),
+    });
+
+    if (!credentialAccount?.password) {
       throw new Error("Invalid email or password");
     }
 
     const isPasswordValid = await comparePassword(
       input.password,
-      user.password
+      credentialAccount.password,
     );
 
     if (!isPasswordValid) {
       throw new Error("Invalid email or password");
     }
 
-    // Update last signed in
+    // Update updatedAt
     await db
-      .update(users)
-      .set({ lastSignedIn: new Date() })
-      .where(eq(users.id, user.id));
+      .update(user)
+      .set({ updatedAt: new Date() })
+      .where(eq(user.id, foundUser.id));
 
     const sessionToken = await this.createSessionToken(
-      user.id,
-      user.email,
-      user.role
+      foundUser.id,
+      foundUser.email,
+      foundUser.role,
     );
 
-    return { sessionToken, user };
+    return { sessionToken, user: foundUser };
   }
 
   async register(input: RegisterInput) {
-    const existingUser = await db.query.users.findFirst({
-      where: eq(users.email, input.email),
+    const existingUser = await db.query.user.findFirst({
+      where: eq(user.email, input.email),
     });
 
     if (existingUser) {
@@ -71,21 +85,46 @@ export class AuthService {
     }
 
     const hashedPassword = await hashPassword(input.password);
+    const userId = nanoid();
+    const now = new Date();
 
     const [newUser] = await db
-      .insert(users)
+      .insert(user)
       .values({
+        id: userId,
         name: input.name,
         email: input.email,
-        password: hashedPassword,
+        emailVerified: false,
         role: input.role || "user",
+        phone: input.phone,
+        createdAt: now,
+        updatedAt: now,
       })
       .returning();
+
+    // Create the credential account entry
+    await db.insert(account).values({
+      id: nanoid(),
+      accountId: userId,
+      providerId: "credential",
+      userId: userId,
+      password: hashedPassword,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    // Auto-associate orphan bookings with matching email
+    await db
+      .update(bookings)
+      .set({ userId: userId })
+      .where(
+        and(eq(bookings.customerEmail, input.email), isNull(bookings.userId)),
+      );
 
     const sessionToken = await this.createSessionToken(
       newUser.id,
       newUser.email,
-      newUser.role
+      newUser.role,
     );
 
     return { sessionToken, user: newUser };
@@ -98,7 +137,7 @@ export class AuthService {
         algorithms: ["HS256"],
       });
       return payload as { userId: string; email: string; role: string };
-    } catch (error) {
+    } catch {
       return null;
     }
   }

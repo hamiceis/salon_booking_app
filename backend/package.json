@@ -26,6 +26,7 @@
     "@fastify/swagger-ui": "^5.2.4",
     "@trpc/server": "^11.6.0",
     "@types/cookie": "^1.0.0",
+    "better-auth": "^1.4.19",
     "cookie": "^1.0.2",
     "date-fns": "^4.1.0",
     "drizzle-orm": "^0.44.5",

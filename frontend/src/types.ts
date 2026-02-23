@@ -14,6 +14,7 @@ export interface User {
   name: string | undefined;
   email: string;
   role: string;
+  phone?: string | null;
 }
 
 export interface Service {

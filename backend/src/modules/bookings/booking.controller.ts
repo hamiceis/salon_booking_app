@@ -17,7 +17,7 @@ export function BookingController() {
 
   async function getAvailableSlots(
     req: FastifyRequest<{ Querystring: GetAvailableSlotsInput }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     const { serviceId, date } = req.query;
     const slots = await bookingService.getAvailableSlots(serviceId, date);
@@ -26,7 +26,7 @@ export function BookingController() {
 
   async function createBooking(
     req: FastifyRequest<{ Body: CreateBookingInput }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     try {
       const result = await bookingService.createBooking(req.body);
@@ -42,7 +42,7 @@ export function BookingController() {
 
   async function getBookingByCode(
     req: FastifyRequest<{ Params: z.infer<typeof getBookingByCodeSchema> }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     const { bookingCode } = req.params;
     const result = await bookingService.getBookingByCode(bookingCode);
@@ -56,7 +56,7 @@ export function BookingController() {
 
   async function getBookings(
     req: FastifyRequest<{ Querystring: GetBookingsInput }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     const filters = req.query;
     const bookings = await bookingService.getBookings(filters);
@@ -68,11 +68,11 @@ export function BookingController() {
       Params: { id: string };
       Body: UpdateBookingStatusInput;
     }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     const { id } = req.params;
     const { status } = req.body;
-    const bookingId = String(id)
+    const bookingId = String(id);
 
     const result = await bookingService.updateStatus(bookingId, status);
     return result;
@@ -80,12 +80,20 @@ export function BookingController() {
 
   async function cancelBooking(
     req: FastifyRequest<{ Params: { id: string } }>,
-    reply: FastifyReply
+    reply: FastifyReply,
   ) {
     const { id } = req.params;
-    const bookingId = String(id)
+    const bookingId = String(id);
     const result = await bookingService.cancelBooking(bookingId);
     return result;
+  }
+
+  async function getMyBookings(req: FastifyRequest, reply: FastifyReply) {
+    if (!req.user) {
+      return reply.status(401).send({ error: "Unauthorized" });
+    }
+    const bookings = await bookingService.getMyBookings(req.user.id);
+    return { bookings };
   }
 
   return {
@@ -94,6 +102,7 @@ export function BookingController() {
     createBooking,
     getBookingByCode,
     getBookings,
+    getMyBookings,
     updateBookingStatus,
     cancelBooking,
   };

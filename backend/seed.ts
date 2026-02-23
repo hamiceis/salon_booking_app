@@ -1,15 +1,19 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import {
-  users,
+  user,
+  account,
   services,
   businessHours,
   bookings,
   payments,
   closedDays,
+  session,
+  verification,
   // Relations are available in schema but not needed for raw insertion
 } from "./src/shared/database/schema";
 import { hashPassword } from "./src/shared/utils/password";
+import { nanoid } from "nanoid";
 
 const { Pool } = pg;
 
@@ -38,16 +42,35 @@ async function seed() {
     await db.delete(closedDays);
     await db.delete(businessHours);
     await db.delete(services);
-    await db.delete(users);
+    await db.delete(session);
+    await db.delete(account);
+    await db.delete(verification);
+    await db.delete(user);
 
     // Seed Admin User
     console.log("👤 Criando usuário administrador...");
     const adminPassword = await hashPassword("admin123");
-    await db.insert(users).values({
+    const adminId = nanoid();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: adminId,
       name: "Administrador",
       email: "admin@salao.com",
-      password: adminPassword,
+      emailVerified: true,
       role: "admin",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(account).values({
+      id: nanoid(),
+      accountId: adminId,
+      providerId: "credential",
+      userId: adminId,
+      password: adminPassword,
+      createdAt: now,
+      updatedAt: now,
     });
     console.log("✅ Admin criado: admin@salao.com / admin123\n");
 
@@ -261,7 +284,7 @@ async function seed() {
     for (let i = 0; i < createdBookings.length; i++) {
       const booking = createdBookings[i];
       const serviceIndex = createdServices.findIndex(
-        (s) => s.id === booking.serviceId
+        (s) => s.id === booking.serviceId,
       );
       const servicePrice = parseFloat(createdServices[serviceIndex].price);
       const bookingFee = 5.0;

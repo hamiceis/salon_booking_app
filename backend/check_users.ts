@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { users } from "./src/shared/database/schema";
+import { user as userTable } from "./src/shared/database/schema";
 import fs from "fs";
 import path from "path";
 
@@ -9,7 +9,7 @@ try {
   const envPath = path.resolve(process.cwd(), "../.env");
   console.log("Check path:", envPath);
   const envFile = fs.readFileSync(envPath, "utf8");
-  envFile.split("\n").forEach(line => {
+  envFile.split("\n").forEach((line) => {
     const [key, value] = line.split("=");
     if (key && value) {
       process.env[key.trim()] = value.trim();
@@ -35,7 +35,7 @@ async function checkUsers() {
   const db = drizzle(pool);
 
   try {
-    const allUsers = await db.select().from(users);
+    const allUsers = await db.select().from(userTable);
     console.log("Existing Users:", JSON.stringify(allUsers, null, 2));
   } catch (error) {
     console.error("Error fetching users:", error);

@@ -39,21 +39,66 @@ export const transactionStatusEnum = pgEnum("transaction_status", [
 ]);
 
 /**
- * Tabela principal de usuários para o fluxo de autenticação.
+ * Tabelas do Better-Auth
  */
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: varchar("email", { length: 320 }).notNull().unique(),
-  password: varchar("password", { length: 255 }).notNull(),
+  emailVerified: boolean("emailVerified").notNull(),
+  image: text("image"),
+  createdAt: timestamp("createdAt").notNull(),
+  updatedAt: timestamp("updatedAt").notNull(),
+  // Custom fields
+  phone: varchar("phone", { length: 20 }),
   role: userRoleEnum("role").default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
+export const session = pgTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  token: text("token").notNull().unique(),
+  createdAt: timestamp("createdAt").notNull(),
+  updatedAt: timestamp("updatedAt").notNull(),
+  ipAddress: text("ipAddress"),
+  userAgent: text("userAgent"),
+  userId: text("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+});
+
+export const account = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("accountId").notNull(),
+  providerId: text("providerId").notNull(),
+  userId: text("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("accessToken"),
+  refreshToken: text("refreshToken"),
+  idToken: text("idToken"),
+  accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
+  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("createdAt").notNull(),
+  updatedAt: timestamp("updatedAt").notNull(),
+});
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  createdAt: timestamp("createdAt"),
+  updatedAt: timestamp("updatedAt"),
+});
+
+export type User = typeof user.$inferSelect;
+export type InsertUser = typeof user.$inferInsert;
+export type Session = typeof session.$inferSelect;
+export type Account = typeof account.$inferSelect;
+export type Verification = typeof verification.$inferSelect;
 
 // Tabela de Serviços
 export const services = pgTable("services", {
@@ -104,6 +149,7 @@ export const bookings = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     bookingCode: varchar("bookingCode", { length: 20 }).notNull().unique(),
+    userId: text("userId").references(() => user.id, { onDelete: "set null" }), // Vincula-se ao User ID opcional
     serviceId: uuid("serviceId").notNull(),
     customerName: varchar("customerName", { length: 255 }).notNull(),
     customerPhone: varchar("customerPhone", { length: 20 }).notNull(),
@@ -166,6 +212,10 @@ export type InsertPayment = typeof payments.$inferInsert;
  * RELATIONS
  */
 
+export const userRelations = relations(user, ({ many }) => ({
+  bookings: many(bookings),
+}));
+
 export const servicesRelations = relations(services, ({ many }) => ({
   bookings: many(bookings),
 }));
@@ -176,6 +226,10 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
     references: [services.id],
   }),
   payment: one(payments), // Relacionamento 1:1 com Payment
+  user: one(user, {
+    fields: [bookings.userId],
+    references: [user.id],
+  }),
 }));
 
 export const paymentsRelations = relations(payments, ({ one }) => ({

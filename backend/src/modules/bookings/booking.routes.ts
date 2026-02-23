@@ -9,10 +9,23 @@ import {
 } from "./booking.schema";
 import z from "zod";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
+import { requireAuth } from "../auth/auth.hooks";
 
 export async function bookingRoutes(app: FastifyInstance) {
+  const bookingRoute = app.withTypeProvider<ZodTypeProvider>();
 
-  const bookingRoute = app.withTypeProvider<ZodTypeProvider>()
+  // User's own bookings (requires login)
+  bookingRoute.get(
+    "/my",
+    {
+      schema: {
+        tags: ["Bookings"],
+        description: "Get bookings for the authenticated user",
+      },
+      preHandler: requireAuth,
+    },
+    bookingController.getMyBookings,
+  );
 
   bookingRoute.get(
     "/services",
@@ -22,7 +35,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         description: "List all active services",
       },
     },
-    bookingController.getServices
+    bookingController.getServices,
   );
 
   bookingRoute.get(
@@ -34,7 +47,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         querystring: getAvailableSlotsSchema,
       },
     },
-    bookingController.getAvailableSlots
+    bookingController.getAvailableSlots,
   );
 
   bookingRoute.get(
@@ -46,7 +59,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         querystring: getBookingsSchema,
       },
     },
-    bookingController.getBookings
+    bookingController.getBookings,
   );
 
   bookingRoute.post(
@@ -58,7 +71,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         body: createBookingSchema,
       },
     },
-    bookingController.createBooking
+    bookingController.createBooking,
   );
 
   bookingRoute.get(
@@ -70,7 +83,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         params: getBookingByCodeSchema,
       },
     },
-    bookingController.getBookingByCode
+    bookingController.getBookingByCode,
   );
 
   bookingRoute.patch(
@@ -83,7 +96,7 @@ export async function bookingRoutes(app: FastifyInstance) {
         body: updateBookingStatusSchema,
       },
     },
-    bookingController.updateBookingStatus
+    bookingController.updateBookingStatus,
   );
 
   bookingRoute.post(
@@ -95,6 +108,6 @@ export async function bookingRoutes(app: FastifyInstance) {
         params: z.object({ id: z.string() }),
       },
     },
-    bookingController.cancelBooking
+    bookingController.cancelBooking,
   );
 }
