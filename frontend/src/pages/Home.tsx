@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,12 +63,22 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-zinc-800/50 transition-all duration-300">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <Logo />
-          <Button
-            onClick={() => openModal()}
-            className="bg-rose-500 hover:bg-rose-600 text-white rounded-full px-6 shadow-md hover:shadow-lg transition-all"
-          >
-            Agendar Agora
-          </Button>
+          <div className="flex items-center gap-3">
+            <Link to="/login">
+              <Button
+                variant="outline"
+                className="bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white rounded-full px-6 transition-all"
+              >
+                Entrar
+              </Button>
+            </Link>
+            <Button
+              onClick={() => openModal()}
+              className="bg-rose-500 hover:bg-rose-600 text-white rounded-full px-6 shadow-md hover:shadow-lg transition-all"
+            >
+              Agendar Agora
+            </Button>
+          </div>
         </div>
       </nav>
 
