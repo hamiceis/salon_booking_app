@@ -113,7 +113,7 @@ temp/
 backend/drizzle/
 
 #others
-.github/
+
 
 
 CI_CD.md

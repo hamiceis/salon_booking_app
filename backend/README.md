@@ -63,6 +63,8 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
+> **Note**: If running Postgres via docker-compose (as defined in `docker-compose.yml`), it binds to port `5434` to avoid conflicts. Ensure your `DATABASE_URL` in `.env` uses `5434` instead of the default `5432`.
+
 ### Running the Server
 
 **Development Mode:**

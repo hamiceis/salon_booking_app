@@ -2,6 +2,11 @@
 
 Um sistema fullstack robusto e moderno para agendamento de serviços, desenvolvido com foco em performance, escalabilidade e experiência do desenvolvedor.
 
+<p align="center">
+  <img src=".github/preview1.jpg" alt="Preview Dashboard" width="48%">
+  <img src=".github/preview2.jpg" alt="Preview Agendamento" width="48%">
+</p>
+
 ![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)
 ![React](https://img.shields.io/badge/React-19-blue)
